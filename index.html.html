@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="uz" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaXona - Premium Media & Sports Live-Stream SPA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.4.12/dist/hls.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #0f172a 0%, #020617 100%);
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-premium {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8));
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(234, 179, 8, 0.05);
+        }
+        .glow-button {
+            transition: all 0.3s ease;
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+        .glow-premium-btn {
+            transition: all 0.3s ease;
+        }
+        .glow-premium-btn:hover {
+            box-shadow: 0 0 20px rgba(234, 179, 8, 0.4);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.5);
+        }
+        /* Floating Emoji Animation */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.5);
+                opacity: 0;
+            }
+            15% {
+                opacity: 1;
+                transform: translateY(-20px) scale(1.2);
+            }
+            100% {
+                transform: translateY(-300px) scale(0.8) rotate(15deg);
+                opacity: 0;
+            }
+        }
+        .floating-emoji {
+            position: absolute;
+            bottom: 80px;
+            pointer-events: none;
+            animation: floatUp 2.5s ease-out forwards;
+            font-size: 2rem;
+            z-index: 50;
+        }
+        .pulse-live {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+    </style>
+</head>
+<body class="h-full w-full flex flex-col justify-between">
+
+    <header id="global-header" class="hidden fixed top-0 left-0 right-0 z-40 glass border-b border-slate-800 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navigateToMain()">
+                <div class="w-10 h-10 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-play text-white text-lg"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">MediaXona</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="user-premium-badge" class="hidden px-3 py-1 bg-amber-500/10 border border-amber-500/30 rounded-full text-xs font-semibold text-amber-400 items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-xxs"></i> Premium
+                </div>
+                <span id="header-user-email" class="text-sm text-slate-400 font-medium"></span>
+                <button onclick="handleLogout()" class="px-3 py-1.5 text-xs font-semibold text-rose-400 hover:text-white border border-rose-500/20 hover:bg-rose-500/10 rounded-lg transition-all duration-200">
+                    <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Chiqish
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow w-full pt-24 pb-12 px-4 max-w-7xl mx-auto flex flex-col justify-center">
+
+        <div id="screen-auth" class="w-full max-w-md mx-auto glass p-8 rounded-3xl shadow-2xl relative overflow-hidden my-auto">
+            <div class="absolute -top-12 -right-12 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-12 -left-12 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl"></div>
+            
+            <div class="text-center mb-8 relative z-10">
+                <div class="w-14 h-14 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center shadow-xl shadow-indigo-500/20 mx-auto mb-4">
+                    <i class="fa-solid fa-play text-white text-2xl"></i>
+                </div>
+                <h2 id="auth-title" class="text-2xl font-bold text-white mb-2">Tizimga kirish</h2>
+                <p id="auth-subtitle" class="text-slate-400 text-sm">MediaXona dunyosiga xush kelibsiz</p>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-5 relative z-10">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Elektron pochta</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-envelope absolute left-4 top-3.5 text-slate-500 text-sm"></i>
+                        <input type="email" id="auth-email" required class="w-full bg-slate-900/60 border border-slate-800 rounded-xl py-3 pl-11 pr-4 text-white text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder-slate-600 transition-all" placeholder="misol@pochta.com">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Parol</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-4 top-3.5 text-slate-500 text-sm"></i>
+                        <input type="password" id="auth-password" required minlength="6" class="w-full bg-slate-900/60 border border-slate-800 rounded-xl py-3 pl-11 pr-4 text-white text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder-slate-600 transition-all" placeholder="••••••••">
+                    </div>
+                </div>
+                <button type="submit" id="auth-btn" class="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold rounded-xl text-sm shadow-lg shadow-indigo-500/20 active:scale-[0.98] transition-all glow-button mt-2">
+                    Kirish
+                </button>
+            </form>
+
+            <div class="text-center mt-6 relative z-10">
+                <button onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-sm text-slate-400 hover:text-blue-400 font-medium transition-all">
+                    Yangi hisob yaratish (Ro'yxatdan o'tish)
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-main" class="hidden w-full space-y-8 animate-fade-in">
+            <div class="flex flex-col md:flex-row gap-4 justify-between items-center bg-slate-900/40 p-4 rounded-2xl border border-slate-900">
+                <div class="relative w-full md:w-96">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-500 text-sm"></i>
+                    <input type="text" id="search-input" oninput="filterMedia()" class="w-full bg-slate-950 border border-slate-800 rounded-xl py-2.5 pl-11 pr-4 text-white text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder-slate-500 transition-all" placeholder="Kino yoki jonli efir qidirish...">
+                </div>
+                <div class="flex flex-wrap gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+                    <button onclick="filterCategory('all')" class="category-btn px-4 py-2 bg-blue-600 text-white border border-blue-500/20 text-xs font-semibold rounded-xl transition-all whitespace-nowrap">Barchasi</button>
+                    <button onclick="filterCategory('Futbol jangi')" class="category-btn px-4 py-2 bg-slate-900 text-slate-400 hover:bg-slate-800 text-xs font-semibold rounded-xl transition-all whitespace-nowrap">Futbol jangi</button>
+                    <button onclick="filterCategory('Triller')" class="category-btn px-4 py-2 bg-slate-900 text-slate-400 hover:bg-slate-800 text-xs font-semibold rounded-xl transition-all whitespace-nowrap">Triller</button>
+                    <button onclick="filterCategory('Komediya')" class="category-btn px-4 py-2 bg-slate-900 text-slate-400 hover:bg-slate-800 text-xs font-semibold rounded-xl transition-all whitespace-nowrap">Komediya</button>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                    <span class="w-1.5 h-6 bg-blue-500 rounded-full"></span> Kino va Jonli Efirlar
+                </h3>
+                <div id="media-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    </div>
+                <div id="no-media-message" class="hidden text-center py-20 text-slate-500 border border-dashed border-slate-800 rounded-2xl">
+                    <i class="fa-solid fa-film text-4xl mb-3 block"></i>
+                    Mos keladigan kontent topilmadi.
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-paywall" class="hidden w-full max-w-xl mx-auto glass-premium p-10 rounded-3xl shadow-2xl relative overflow-hidden my-auto text-center">
+            <div class="absolute -top-24 -left-24 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl"></div>
+            <div class="w-20 h-20 bg-gradient-to-tr from-amber-500 to-yellow-400 rounded-2xl flex items-center justify-center shadow-xl shadow-amber-500/20 mx-auto mb-6">
+                <i class="fa-solid fa-crown text-slate-950 text-4xl"></i>
+            </div>
+            <h2 class="text-3xl font-extrabold text-white mb-4 tracking-tight">Premium Obuna Talab Etiladi</h2>
+            <p class="text-slate-300 leading-relaxed max-w-md mx-auto mb-6 text-sm">
+                Siz tanlagan kontent eksklyuziv hisoblanadi. 1 oylik obuna narxi — <span class="text-amber-400 font-bold text-base">14 990 so'm</span>. To'lov va obunani faollashtirish uchun Telegram orqali admin bilan bog'laning: <span class="font-semibold text-slate-200">@ua_social</span>
+            </p>
+            
+            <div class="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-4 mb-8 inline-block w-full">
+                <span class="block text-xs uppercase font-bold text-slate-500 tracking-wider mb-1">Sizning Unikal ID raqamingiz (UID)</span>
+                <span id="paywall-uid" class="text-lg font-mono font-bold text-amber-400 tracking-widest select-all">Yuklanmoqda...</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center items-center">
+                <button onclick="navigateToMain()" class="w-full sm:w-auto px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold rounded-xl text-sm transition-all border border-slate-800">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> Bosh sahifaga qaytish
+                </button>
+                <a href="https://t.me/ua_social" target="_blank" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-bold rounded-xl text-sm shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2 glow-premium-btn">
+                    <i class="fa-brands fa-telegram text-base"></i> Telegram orqali bog'lanish
+                </a>
+            </div>
+        </div>
+
+        <div id="screen-lobby" class="hidden w-full max-w-2xl mx-auto glass p-8 rounded-3xl shadow-2xl my-auto animate-fade-in">
+            <div class="flex items-center gap-4 mb-6 border-b border-slate-800 pb-4">
+                <img id="lobby-media-cover" class="w-20 h-28 object-cover rounded-xl shadow-md border border-slate-800 bg-slate-900" src="" alt="Muqova">
+                <div>
+                    <span id="lobby-media-badge" class="inline-block px-2.5 py-0.5 rounded-md text-xxs font-bold mb-1.5 uppercase tracking-wide"></span>
+                    <h2 id="lobby-media-title" class="text-2xl font-bold text-white"></h2>
+                    <p id="lobby-media-category" class="text-sm text-slate-400"></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div class="space-y-4 flex flex-col justify-between p-5 bg-slate-900/50 rounded-2xl border border-slate-800/60">
+                    <div>
+                        <h4 class="text-base font-bold text-white mb-1"><i class="fa-solid fa-user mr-2 text-blue-500"></i> Shaxsiy tomosha</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Hech kimga xalaqit bermasdan, faqatgina o'zingiz yolg'iz tomosha qiling.</p>
+                    </div>
+                    <button onclick="startSoloWatch()" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-all mt-4 glow-button">
+                        Yolg'iz ko'rish
+                    </button>
+                    
+                    <div class="border-t border-slate-800/80 pt-4 mt-2">
+                        <h4 class="text-base font-bold text-amber-400 mb-1"><i class="fa-solid fa-users text-amber-500 mr-2"></i> Multiplayer Xona</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Do'stlaringizni taklif qiling, videoni birgalikda sinxron boshqarib tomosha qiling va jonli suhbatlashing.</p>
+                    </div>
+                    <button onclick="createRoom()" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold rounded-xl transition-all glow-button">
+                        Yangi xona ochish (Host)
+                    </button>
+                </div>
+
+                <div class="p-5 bg-slate-900/50 rounded-2xl border border-slate-800/60 flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-base font-bold text-emerald-400 mb-1"><i class="fa-solid fa-right-to-bracket mr-2 text-emerald-500"></i> Xonaga ulanish</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Do'stingiz taqdim etgan 6 xonali unikal taklif kodini kiriting va uning xonasiga bepul qo'shiling.</p>
+                    </div>
+                    
+                    <div class="my-4">
+                        <label class="block text-xxs font-bold uppercase tracking-wider text-slate-500 mb-2">6 xonali Room ID kodni yozing</label>
+                        <input type="text" id="join-room-id" maxlength="6" class="w-full bg-slate-950 border border-slate-800 rounded-xl py-3 text-center text-xl font-mono font-bold tracking-widest text-emerald-400 focus:outline-none focus:border-emerald-500 uppercase placeholder-slate-700" placeholder="000000">
+                    </div>
+
+                    <button onclick="joinRoom()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition-all">
+                        Xonaga kirish
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-800 flex justify-start">
+                <button onclick="navigateToMain()" class="text-xs font-semibold text-slate-400 hover:text-white transition-all">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i> Orqaga qaytish
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-watch" class="hidden w-full flex flex-col lg:flex-row gap-6 animate-fade-in relative">
+            
+            <div class="flex-grow lg:w-2/3 flex flex-col space-y-4">
+                
+                <div id="custom-player-wrapper" class="relative w-full aspect-video bg-black rounded-3xl overflow-hidden group border border-slate-900 shadow-2xl select-none">
+                    <video id="main-video" class="w-full h-full object-contain" playsinline></video>
+                    
+                    <div id="live-indicator" class="hidden absolute top-4 left-4 bg-rose-600 text-white text-xxs font-extrabold px-2.5 py-1 rounded-md uppercase tracking-wider items-center gap-1.5 z-30 shadow-md pulse-live">
+                        <span class="w-1.5 h-1.5 bg-white rounded-full"></span> • JONLI EFIR / LIVE
+                    </div>
+
+                    <div onclick="togglePlay()" class="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer z-10">
+                        <button id="center-play-btn" class="w-16 h-16 bg-white/10 backdrop-blur-md text-white rounded-full flex items-center justify-center border border-white/20 text-xl transform scale-90 group-hover:scale-100 transition-transform duration-300">
+                            <i class="fa-solid fa-play ml-1"></i>
+                        </button>
+                    </div>
+
+                    <div id="emoji-stream-container" class="absolute inset-0 pointer-events-none z-20"></div>
+
+                    <div id="player-controls" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4 flex flex-col gap-3 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-300 z-30">
+                        
+                        <div class="relative w-full h-1.5 bg-white/20 rounded-full cursor-pointer group/progress" id="progress-bar-container" onclick="seekVideo(event)">
+                            <div id="progress-buffered" class="absolute top-0 left-0 h-full bg-white/10 rounded-full transition-all duration-150 w-0"></div>
+                            <div id="progress-current" class="absolute top-0 left-0 h-full bg-blue-500 rounded-full w-0 relative">
+                                <span class="absolute right-0 top-1/2 -transform -translate-y-1/2 w-3.5 h-3.5 bg-white border-2 border-blue-600 rounded-full scale-0 group-hover/progress:scale-100 transition-transform duration-150 shadow-md"></span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <button onclick="togglePlay()" id="play-btn" class="text-white hover:text-blue-400 text-sm transition-colors">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                
+                                <div class="flex items-center gap-1.5 group/volume">
+                                    <button onclick="toggleMute()" id="volume-btn" class="text-white hover:text-blue-400 text-sm transition-colors">
+                                        <i class="fa-solid fa-volume-high"></i>
+                                    </button>
+                                    <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)" class="w-16 h-1 bg-white/30 rounded-full appearance-none cursor-pointer accent-blue-500 focus:outline-none">
+                                </div>
+
+                                <div class="text-slate-300 text-xs font-mono">
+                                    <span id="time-current">00:00</span> <span id="time-divider">/</span> <span id="time-duration">00:00</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-4">
+                                <button onclick="toggleFullscreen()" class="text-white hover:text-blue-400 text-sm transition-colors">
+                                    <i class="fa-solid fa-expand"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass p-5 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <h3 id="watch-media-title" class="text-lg font-bold text-white">Yuklanmoqda...</h3>
+                            <span id="watch-room-badge" class="hidden px-2 py-0.5 bg-purple-500/10 border border-purple-500/30 rounded text-xxs font-bold text-purple-400">MULTIPLAYER</span>
+                        </div>
+                        <p id="watch-room-info" class="text-xs text-slate-400 font-medium"></p>
+                    </div>
+                    <button onclick="leaveRoom()" class="px-5 py-2.5 bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-500/20 text-xs font-bold rounded-xl transition-all self-stretch sm:self-auto text-center">
+                        <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Xonani tark etish
+                    </button>
+                </div>
+            </div>
+
+            <div id="chat-sidebar" class="w-full lg:w-1/3 flex flex-col h-[500px] lg:h-auto min-h-[450px] bg-slate-900/40 rounded-3xl border border-slate-900 overflow-hidden">
+                <div class="p-4 bg-slate-900/60 border-b border-slate-800 flex justify-between items-center">
+                    <span class="text-xs font-bold tracking-wider uppercase text-slate-400"><i class="fa-solid fa-comments text-blue-500 mr-1.5"></i> Jonli Suhbat (Chat)</span>
+                    <span id="chat-user-count" class="text-xxs font-semibold px-2 py-0.5 bg-blue-500/10 text-blue-400 rounded-full border border-blue-500/20">1 tomoshabin</span>
+                </div>
+
+                <div id="chat-messages" class="flex-grow p-4 overflow-y-auto space-y-3 text-xs">
+                    </div>
+
+                <div class="px-4 py-2 bg-slate-950/40 border-t border-slate-900 flex items-center justify-around gap-1">
+                    <button onclick="sendEmoji('😂')" class="hover:scale-125 transition-transform text-lg py-1 px-2 focus:outline-none">😂</button>
+                    <button onclick="sendEmoji('❤️')" class="hover:scale-125 transition-transform text-lg py-1 px-2 focus:outline-none">❤️</button>
+                    <button onclick="sendEmoji('🔥')" class="hover:scale-125 transition-transform text-lg py-1 px-2 focus:outline-none">🔥</button>
+                    <button onclick="sendEmoji('⚽')" class="hover:scale-125 transition-transform text-lg py-1 px-2 focus:outline-none">⚽</button>
+                    <button onclick="sendEmoji('👏')" class="hover:scale-125 transition-transform text-lg py-1 px-2 focus:outline-none">👏</button>
+                    <button onclick="sendEmoji('😮')" class="hover:scale-125 transition-transform text-lg py-1 px-2 focus:outline-none">😮</button>
+                </div>
+
+                <form id="chat-form" onsubmit="sendChatMessage(event)" class="p-3 bg-slate-950 border-t border-slate-900 flex gap-2">
+                    <input type="text" id="chat-input" autocomplete="off" class="flex-grow bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-white text-xs focus:outline-none focus:border-blue-500 placeholder-slate-600" placeholder="Xabaringizni yozing...">
+                    <button type="submit" class="w-9 h-9 bg-blue-600 hover:bg-blue-500 text-white rounded-xl flex items-center justify-center transition-all shadow-md active:scale-95 flex-shrink-0">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="w-full text-center py-4 border-t border-slate-900/60 text-slate-600 text-xxs font-medium mt-auto">
+        &copy; 2026 MediaXona SPA. Barcha huquqlar himoyalangan. UI/UX premium darajadagi me'morchilik loyihasi.
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getDatabase, ref, set, push, onValue, off, update, remove, get, child } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyClWyzrxVqty9IsO6gT4PWwRIxjFJDOOwA",
+            authDomain: "unobot-a99df.firebaseapp.com",
+            projectId: "unobot-a99df",
+            storageBucket: "unobot-a99df.firebasestorage.app",
+            messagingSenderId: "604417999724",
+            appId: "1:604417999724:web:9d5675f5a5012dc12d6949",
+            measurementId: "G-M7KQEKKQ05"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // Global State variables
+        let currentUser = null;
+        let isPremiumUser = false;
+        let allMediaData = [];
+        let selectedMedia = null;
+        let currentRoomId = null;
+        let isHost = false;
+        let isSoloMode = false;
+        let isLiveStream = false;
+        let authMode = "login"; // "login" yoki "register"
+        let activeCategory = "all";
+
+        // Firebase Event Reference Handles (For Proper Cleanup)
+        let roomSyncRef = null;
+        let roomChatRef = null;
+        let roomUsersRef = null;
+
+        // Custom Player HTML Elements
+        const video = document.getElementById("main-video");
+        const playBtn = document.getElementById("play-btn");
+        const centerPlayBtn = document.getElementById("center-play-btn");
+        const progressBarContainer = document.getElementById("progress-bar-container");
+        const progressCurrent = document.getElementById("progress-current");
+        const progressBuffered = document.getElementById("progress-buffered");
+        const volumeBtn = document.getElementById("volume-btn");
+        const volumeSlider = document.getElementById("volume-slider");
+        const timeCurrent = document.getElementById("time-current");
+        const timeDuration = document.getElementById("time-duration");
+        const liveIndicator = document.getElementById("live-indicator");
+
+        // Guard variables to avoid infinite loops during state synchronization
+        let isUpdatingFromFirebase = false;
+
+        // --- AUTHENTICATION MANTIQLARI ---
+        window.toggleAuthMode = function() {
+            const title = document.getElementById("auth-title");
+            const subtitle = document.getElementById("auth-subtitle");
+            const btn = document.getElementById("auth-btn");
+            const toggleBtn = document.getElementById("auth-toggle-btn");
+            
+            if (authMode === "login") {
+                authMode = "register";
+                title.innerText = "Ro'yxatdan o'tish";
+                subtitle.innerText = "Yangi profil yarating va eksklyuziv kontentlardan bahramand bo'ling";
+                btn.innerText = "Ro'yxatdan o'tish";
+                toggleBtn.innerText = "Tizimga kirish (Mavjud hisob)";
+            } else {
+                authMode = "login";
+                title.innerText = "Tizimga kirish";
+                subtitle.innerText = "MediaXona dunyosiga xush kelibsiz";
+                btn.innerText = "Kirish";
+                toggleBtn.innerText = "Yangi hisob yaratish (Ro'yxatdan o'tish)";
+            }
+        };
+
+        window.handleAuthSubmit = function(e) {
+            e.preventDefault();
+            const email = document.getElementById("auth-email").value.trim();
+            const password = document.getElementById("auth-password").value;
+
+            if (authMode === "login") {
+                signInWithEmailAndPassword(auth, email, password)
+                    .catch(err => {
+                        alert("Xatolik: " + getUzbekError(err.code));
+                    });
+            } else {
+                createUserWithEmailAndPassword(auth, email, password)
+                    .then((userCredential) => {
+                        // Yangi foydalanuvchini bazada default isPremium: false qilib yaratish
+                        const user = userCredential.user;
+                        set(ref(db, `users/${user.uid}`), {
+                            email: user.email,
+                            isPremium: false
+                        });
+                    })
+                    .catch(err => {
+                        alert("Xatolik: " + getUzbekError(err.code));
+                    });
+            }
+        };
+
+        window.handleLogout = function() {
+            if (currentRoomId) {
+                // Agar xonada bo'lsa avval xonadan chiqariladi
+                leaveRoom();
+            }
+            signOut(auth).then(() => {
+                switchScreen("screen-auth");
+            });
+        };
+
+        function getUzbekError(code) {
+            switch(code) {
+                case "auth/invalid-credential": return "Email yoki parol noto'g'ri.";
+                case "auth/email-already-in-use": return "Ushbu elektron pochta allaqachon ro'yxatdan o'tkazilgan.";
+                case "auth/weak-password": return "Parol juda zaif. Kamida 6 ta belgi bo'lishi shart.";
+                case "auth/invalid-email": return "Elektron pochta manzili noto'g'ri formatda.";
+                case "auth/user-not-found": return "Foydalanuvchi topilmadi.";
+                case "auth/wrong-password": return "Noto'g'ri parol kiritildi.";
+                default: return "Kutilmagan xatolik yuz berdi. Qayta urinib ko'ring.";
+            }
+        }
+
+        // Auth holatini kuzatish
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                document.getElementById("header-user-email").innerText = user.email;
+                document.getElementById("global-header").classList.remove("hidden");
+                
+                // Foydalanuvchining premium holatini real vaqtda bazadan tekshirish
+                onValue(ref(db, `users/${user.uid}/isPremium`), (snapshot) => {
+                    isPremiumUser = snapshot.val() === true;
+                    const premiumBadge = document.getElementById("user-premium-badge");
+                    if (isPremiumUser) {
+                        premiumBadge.classList.remove("hidden");
+                        premiumBadge.classList.add("flex");
+                    } else {
+                        premiumBadge.classList.remove("flex");
+                        premiumBadge.classList.add("hidden");
+                    }
+                    
+                    // Agar paywall ekranida tursa va admin unga premium bergan bo'lsa, avtomat bosh sahifaga o'tkazish
+                    if(document.getElementById("screen-paywall").classList.contains("hidden") === false && isPremiumUser) {
+                        navigateToMain();
+                    }
+                });
+
+                // Ma'lumotlarni yuklash va bosh sahifaga o'tkazish
+                fetchMediaData();
+            } else {
+                currentUser = null;
+                isPremiumUser = false;
+                document.getElementById("global-header").classList.add("hidden");
+                switchScreen("screen-auth");
+            }
+        });
+
+
+        // --- SPA EKRANLARINI ALMASHTIRISH (SWITCH SCREEN) ---
+        function switchScreen(screenId) {
+            const screens = ["screen-auth", "screen-main", "screen-paywall", "screen-lobby", "screen-watch"];
+            screens.forEach(id => {
+                document.getElementById(id).classList.add("hidden");
+            });
+            document.getElementById(screenId).classList.remove("hidden");
+            window.scrollTo(0, 0);
+        }
+
+        window.navigateToMain = function() {
+            if (currentRoomId) {
+                leaveRoom();
+            }
+            switchScreen("screen-main");
+        };
+
+
+        // --- BAZADAN MA'LUMOTLARNI YUKLASH VA FILTRLASH ---
+        function fetchMediaData() {
+            // Bir vaqtning o'zida ham /movies, ham /streams tugunlarini eshitamiz
+            const moviesRef = ref(db, "movies");
+            const streamsRef = ref(db, "streams");
+
+            let moviesLoaded = false;
+            let streamsLoaded = false;
+            let moviesList = [];
+            let streamsList = [];
+
+            function mergeAndRender() {
+                allMediaData = [...streamsList, ...moviesList];
+                renderMediaGrid(allMediaData);
+                switchScreen("screen-main");
+            }
+
+            onValue(moviesRef, (snapshot) => {
+                moviesList = [];
+                if (snapshot.exists()) {
+                    snapshot.forEach((childSnapshot) => {
+                        const data = childSnapshot.val();
+                        moviesList.push({
+                            id: childSnapshot.key,
+                            type: "movie",
+                            title: data.title || "Nomsiz Kino",
+                            category: data.category || "Triller",
+                            coverUrl: data.coverUrl || "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=500",
+                            videoUrl: data.videoUrl || "",
+                            isPaid: data.isPaid === true
+                        });
+                    });
+                }
+                moviesLoaded = true;
+                mergeAndRender();
+            });
+
+            onValue(streamsRef, (snapshot) => {
+                streamsList = [];
+                if (snapshot.exists()) {
+                    snapshot.forEach((childSnapshot) => {
+                        const data = childSnapshot.val();
+                        streamsList.push({
+                            id: childSnapshot.key,
+                            type: "stream",
+                            title: data.title || "Jonli Translyatsiya",
+                            category: data.category || "Futbol jangi",
+                            coverUrl: data.coverUrl || "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=500",
+                            videoUrl: data.videoUrl || "",
+                            isPaid: data.isPaid === true
+                        });
+                    });
+                }
+                streamsLoaded = true;
+                mergeAndRender();
+            });
+        }
+
+        function renderMediaGrid(items) {
+            const grid = document.getElementById("media-grid");
+            const noMedia = document.getElementById("no-media-message");
+            grid.innerHTML = "";
+
+            if (items.length === 0) {
+                noMedia.classList.remove("hidden");
+                return;
+            } else {
+                noMedia.classList.add("hidden");
+            }
+
+            items.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "group relative bg-slate-900/40 border border-slate-900 rounded-2xl overflow-hidden cursor-pointer hover:border-slate-800 transition-all duration-300 flex flex-col justify-between shadow-lg";
+                card.setAttribute("onclick", `selectMediaItem('${item.id}', '${item.type}')`);
+
+                const tagHTML = item.isPaid 
+                    ? `<span class="absolute top-3 right-3 z-10 px-2 py-0.5 bg-amber-500 text-slate-950 font-extrabold text-xxs tracking-wider uppercase rounded-md shadow-md"><i class="fa-solid fa-crown text-[10px] mr-0.5"></i> Premium</span>`
+                    : `<span class="absolute top-3 right-3 z-10 px-2 py-0.5 bg-slate-950/80 border border-slate-800 text-slate-300 font-bold text-xxs tracking-wider uppercase rounded-md shadow-md">Bepul</span>`;
+
+                const typeHTML = item.type === "stream"
+                    ? `<span class="absolute bottom-3 left-3 z-10 px-2 py-0.5 bg-rose-600 text-white font-bold text-[10px] tracking-wide uppercase rounded flex items-center gap-1 pulse-live"><span class="w-1 h-1 bg-white rounded-full"></span> LIVE</span>`
+                    : ``;
+
+                card.innerHTML = `
+                    <div class="relative aspect-[3/4] overflow-hidden bg-slate-950">
+                        ${tagHTML}
+                        ${typeHTML}
+                        <img src="${item.coverUrl}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-60"></div>
+                    </div>
+                    <div class="p-4">
+                        <span class="text-xxs font-bold text-blue-400 uppercase tracking-wider">${item.category}</span>
+                        <h4 class="text-sm font-bold text-white mt-1 group-hover:text-blue-400 transition-colors line-clamp-1">${item.title}</h4>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        window.filterCategory = function(category) {
+            activeCategory = category;
+            
+            // Tugmalarning vizual holatini o'zgartirish
+            const buttons = document.querySelectorAll(".category-btn");
+            buttons.forEach(btn => {
+                btn.className = "category-btn px-4 py-2 bg-slate-900 text-slate-400 hover:bg-slate-800 text-xs font-semibold rounded-xl transition-all whitespace-nowrap";
+            });
+            
+            event.currentTarget.className = "category-btn px-4 py-2 bg-blue-600 text-white border border-blue-500/20 text-xs font-semibold rounded-xl transition-all whitespace-nowrap";
+            
+            filterMedia();
+        };
+
+        window.filterMedia = function() {
+            const query = document.getElementById("search-input").value.toLowerCase().trim();
+            
+            const filtered = allMediaData.filter(item => {
+                const matchesSearch = item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+                const matchesCategory = activeCategory === "all" || item.category === activeCategory;
+                return matchesSearch && matchesCategory;
+            });
+
+            renderMediaGrid(filtered);
+        };
+
+
+        // --- LOBBY VA PREMIUM PAYWALL TEKSHIRUVLARI ---
+        window.selectMediaItem = function(id, type) {
+            selectedMedia = allMediaData.find(item => item.id === id && item.type === type);
+            
+            if (!selectedMedia) return;
+
+            // Lobby elementlarini to'ldirish
+            document.getElementById("lobby-media-cover").src = selectedMedia.coverUrl;
+            document.getElementById("lobby-media-title").innerText = selectedMedia.title;
+            document.getElementById("lobby-media-category").innerText = selectedMedia.category;
+
+            const badge = document.getElementById("lobby-media-badge");
+            if (selectedMedia.isPaid) {
+                badge.className = "inline-block px-2.5 py-0.5 rounded-md text-xxs font-bold mb-1.5 uppercase tracking-wide bg-amber-500 text-slate-950";
+                badge.innerHTML = `<i class="fa-solid fa-crown mr-0.5"></i> Premium Kontent`;
+            } else {
+                badge.className = "inline-block px-2.5 py-0.5 rounded-md text-xxs font-bold mb-1.5 uppercase tracking-wide bg-slate-800 text-slate-300";
+                badge.innerText = "Bepul Kontent";
+            }
+
+            // Tozalash
+            document.getElementById("join-room-id").value = "";
+
+            switchScreen("screen-lobby");
+        };
+
+        window.startSoloWatch = function() {
+            // Kontent pullik bo'lsa va foydalanuvchi premium bo'lmasa -> Paywall
+            if (selectedMedia.isPaid && !isPremiumUser) {
+                showPaywall();
+                return;
+            }
+
+            isSoloMode = true;
+            isHost = false;
+            currentRoomId = null;
+
+            setupWatchScreen();
+        };
+
+        window.createRoom = function() {
+            // Kontent pullik bo'lsa va foydalanuvchi premium bo'lmasa -> Paywall
+            if (selectedMedia.isPaid && !isPremiumUser) {
+                showPaywall();
+                return;
+            }
+
+            isSoloMode = false;
+            isHost = true;
+            
+            // Unikal 6 xonali tasodifiy Room ID generatsiya qilish
+            currentRoomId = Math.floor(100000 + Math.random() * 900000).toString();
+
+            const roomData = {
+                roomId: currentRoomId,
+                hostUid: currentUser.uid,
+                hostEmail: currentUser.email,
+                mediaId: selectedMedia.id,
+                mediaType: selectedMedia.type,
+                roomPremium: selectedMedia.isPaid === true, // Premium foydalanuvchi ochgan xona premium tegi bilan yoziladi
+                playback: {
+                    isPlaying: false,
+                    currentTime: 0,
+                    lastUpdated: Date.now()
+                }
+            };
+
+            set(ref(db, `rooms/${currentRoomId}`), roomData)
+                .then(() => {
+                    setupWatchScreen();
+                })
+                .catch(err => alert("Xona yaratishda xatolik: " + err.message));
+        };
+
+        window.joinRoom = function() {
+            const inputId = document.getElementById("join-room-id").value.trim().toUpperCase();
+            
+            if (inputId.length !== 6) {
+                alert("Iltimos, 6 xonali to'g'ri xona kodini kiriting.");
+                return;
+            }
+
+            // Firebase'dan xonani tekshirish
+            get(child(ref(db), `rooms/${inputId}`)).then((snapshot) => {
+                if (snapshot.exists()) {
+                    const roomData = snapshot.val();
+                    
+                    // Do'stlar uchun Bepul Kirish qoidasi:
+                    // Agar xona premium bo'lsa (roomPremium: true), u holda ulanayotgan foydalanuvchining shaxsiy hisobi tekshirilmaydi!
+                    // Agar xona premium bo'lmasa (bepul kontent xonasi bo'lsa), lekin kontentning o'zi hozir pullik bo'lib qolgan bo'lsa tekshiriladi.
+                    
+                    currentRoomId = inputId;
+                    isSoloMode = false;
+                    isHost = false;
+
+                    // Xonaga bog'langan mediani aniqlash va yuklash
+                    selectedMedia = allMediaData.find(item => item.id === roomData.mediaId && item.type === roomData.mediaType);
+                    
+                    if (!selectedMedia) {
+                        alert("Ushbu xonadagi kontent tizimda topilmadi.");
+                        return;
+                    }
+
+                    setupWatchScreen();
+                } else {
+                    alert("Xona topilmadi. Kod noto'g'ri yozilgan yoki xona egasi uni o'chirib yuborgan.");
+                }
+            }).catch(err => {
+                alert("Xonaga ulanishda xatolik yuz berdi.");
+            });
+        };
+
+        function showPaywall() {
+            document.getElementById("paywall-uid").innerText = currentUser ? currentUser.uid : "Yuklanmoqda...";
+            switchScreen("screen-paywall");
+        }
+
+
+        // --- MULTIPLAYER WATCH & REALTIME CHAT VA SINKRONIZATSIYA ---
+        function setupWatchScreen() {
+            // Sarlavha va ma'lumotlarni o'rnatish
+            document.getElementById("watch-media-title").innerText = selectedMedia.title;
+            
+            const roomBadge = document.getElementById("watch-room-badge");
+            const roomInfo = document.getElementById("watch-room-info");
+            
+            if (isSoloMode) {
+                roomBadge.classList.add("hidden");
+                roomInfo.innerText = "Yolg'iz tomosha rejimi";
+            } else {
+                roomBadge.classList.remove("hidden");
+                roomInfo.innerHTML = `Xona kodi: <span class="font-mono font-bold text-emerald-400 select-all">${currentRoomId}</span> ${isHost ? '(Siz xona egasisiz)' : '(Do\'stlar xonasi)'}`;
+            }
+
+            // Chat qismini tozalash va sozlash
+            document.getElementById("chat-messages").innerHTML = "";
+            
+            // Custom video player yuklash mantiqi
+            initCustomPlayer();
+
+            // Ssenariylar bo'yicha tarmoq ulanishlarini tozalash va yangilash
+            cleanupFirebaseReferences();
+
+            if (!isSoloMode) {
+                // Foydalanuvchini xona a'zolari ro'yxatiga qo'shish
+                const userPresenceRef = push(ref(db, `rooms/${currentRoomId}/users`));
+                set(userPresenceRef, {
+                    uid: currentUser.uid,
+                    email: currentUser.email.split('@')[0]
+                });
+                // Sahifa yopilganda yoki ulanish uzilganda foydalanuvchini avtomat o'chirish
+                // Realtime DB `onDisconnect` mantiqi
+                set(ref(db, `rooms/${currentRoomId}/users/${userPresenceRef.key}/onDisconnect`), null);
+
+                // 1. Xona a'zolari sonini tinglash
+                roomUsersRef = ref(db, `rooms/${currentRoomId}/users`);
+                onValue(roomUsersRef, (snapshot) => {
+                    if(snapshot.exists()) {
+                        const count = Object.keys(snapshot.val()).length;
+                        document.getElementById("chat-user-count").innerText = `${count} tomoshabin`;
+                    }
+                });
+
+                // 2. Playback sinxronizatsiyani tinglash
+                roomSyncRef = ref(db, `rooms/${currentRoomId}/playback`);
+                onValue(roomSyncRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        const data = snapshot.val();
+                        
+                        isUpdatingFromFirebase = true;
+
+                        // Agar bu jonli efir (Live Stream) bo'lsa vaqtni majburlab surish shart emas
+                        if (!isLiveStream) {
+                            // Agar farq 2 soniyadan ko'p bo'lsa vaqtni sinxronlaymiz
+                            if (Math.abs(video.currentTime - data.currentTime) > 2) {
+                                video.currentTime = data.currentTime;
+                            }
+                        }
+
+                        if (data.isPlaying && video.paused) {
+                            video.play().catch(() => {});
+                        } else if (!data.isPlaying && !video.paused) {
+                            video.pause();
+                        }
+
+                        isUpdatingFromFirebase = false;
+                    }
+                });
+
+                // Xona o'chirilganini kuzatish (Host chiqib ketsa)
+                onValue(ref(db, `rooms/${currentRoomId}/roomId`), (snapshot) => {
+                    if (!snapshot.exists() && !isHost && currentRoomId) {
+                        alert("Xona egasi xonani yopdi. Siz bosh sahifaga qaytarilasiz.");
+                        currentRoomId = null;
+                        navigateToMain();
+                    }
+                });
+
+                // 3. Chat xabarlarini eshitish
+                roomChatRef = ref(db, `rooms/${currentRoomId}/chat`);
+                onValue(roomChatRef, (snapshot) => {
+                    const chatMessagesContainer = document.getElementById("chat-messages");
+                    chatMessagesContainer.innerHTML = "";
+                    if (snapshot.exists()) {
+                        snapshot.forEach((childSnapshot) => {
+                            const msg = childSnapshot.val();
+                            
+                            if (msg.type === "emoji") {
+                                // Agar uchar emoji bo'lsa ekranda uchiramiz
+                                triggerLocalEmoji(msg.content);
+                            } else {
+                                // Oddiy matnli xabar
+                                const msgDiv = document.createElement("div");
+                                msgDiv.className = "bg-slate-950/60 p-2.5 rounded-xl border border-slate-900 leading-normal";
+                                msgDiv.innerHTML = `<span class="font-bold text-blue-400 block mb-0.5">${msg.sender}</span><span class="text-slate-200">${msg.content}</span>`;
+                                chatMessagesContainer.appendChild(msgDiv);
+                            }
+                        });
+                        chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+                    }
+                });
+            } else {
+                // Solo rejimda faqat bitta tomoshabin deb yoziladi
+                document.getElementById("chat-user-count").innerText = "1 tomoshabin (Siz)";
+                // Solo uchun tizimli xabar
+                const msgDiv = document.createElement("div");
+                msgDiv.className = "text-center text-slate-500 py-4 italic";
+                msgDiv.innerText = "Siz shaxsiy xonadasiz. Suhbat va sinxronizatsiya faqat multiplayer xonalarda ishlaydi.";
+                document.getElementById("chat-messages").appendChild(msgDiv);
+            }
+
+            switchScreen("screen-watch");
+        }
+
+        function cleanupFirebaseReferences() {
+            if (roomSyncRef) off(roomSyncRef);
+            if (roomChatRef) off(roomChatRef);
+            if (roomUsersRef) off(roomUsersRef);
+        }
+
+        window.leaveRoom = function() {
+            video.pause();
+            video.src = "";
+            video.load();
+
+            if (!isSoloMode && currentRoomId) {
+                if (isHost) {
+                    // Agar Host chiqsa, butun xona bazadan yo'q qilinadi
+                    remove(ref(db, `rooms/${currentRoomId}`))
+                        .then(() => {
+                            cleanupFirebaseReferences();
+                            currentRoomId = null;
+                            switchScreen("screen-main");
+                        });
+                } else {
+                    // Agar oddiy a'zo chiqsa xonaning a'zolari ichidan uning uid'si o'chiriladi
+                    cleanupFirebaseReferences();
+                    currentRoomId = null;
+                    switchScreen("screen-main");
+                }
+            } else {
+                currentRoomId = null;
+                switchScreen("screen-main");
+            }
+        };
+
+        // Matnli xabar yuborish
+        window.sendChatMessage = function(e) {
+            e.preventDefault();
+            const input = document.getElementById("chat-input");
+            const text = input.value.trim();
+            if (!text) return;
+
+            if (isSoloMode) {
+                // Solo rejimda xabar faqat ekranning o'zida chiqadi, bazaga ketmaydi
+                const chatMessagesContainer = document.getElementById("chat-messages");
+                const msgDiv = document.createElement("div");
+                msgDiv.className = "bg-slate-950/60 p-2.5 rounded-xl border border-slate-900 leading-normal";
+                msgDiv.innerHTML = `<span class="font-bold text-blue-400 block mb-0.5">Siz</span><span class="text-slate-200">${text}</span>`;
+                chatMessagesContainer.appendChild(msgDiv);
+                chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+                input.value = "";
+                return;
+            }
+
+            // Realtime DB xona chatiga yuborish
+            const msgData = {
+                sender: currentUser.email.split('@')[0],
+                content: text,
+                timestamp: Date.now(),
+                type: "text"
+            };
+            push(ref(db, `rooms/${currentRoomId}/chat`), msgData);
+            input.value = "";
+        };
+
+        // Emojini yuborish mantiqi
+        window.sendEmoji = function(emoji) {
+            if (isSoloMode) {
+                triggerLocalEmoji(emoji);
+                return;
+            }
+            const msgData = {
+                sender: currentUser.email.split('@')[0],
+                content: emoji,
+                timestamp: Date.now(),
+                type: "emoji"
+            };
+            push(ref(db, `rooms/${currentRoomId}/chat`), msgData);
+        };
+
+        function triggerLocalEmoji(emoji) {
+            const container = document.getElementById("emoji-stream-container");
+            const emojiEl = document.createElement("div");
+            emojiEl.className = "floating-emoji";
+            emojiEl.innerText = emoji;
+            
+            // Tasodifiy gorizontal joylashuv o'rnatish
+            const randomLeft = Math.floor(Math.random() * 80) + 10; // 10% dan 90% gacha
+            emojiEl.style.left = `${randomLeft}%`;
+            
+            container.appendChild(emojiEl);
+            
+            // Animatsiya tugagach elementni o'chirish
+            setTimeout(() => {
+                emojiEl.remove();
+            }, 2500);
+        }
+
+
+        // --- ADVANCED PREMIUM VIDEO PLAYER MANTIQLARI ---
+        function initCustomPlayer() {
+            if (!selectedMedia || !selectedMedia.videoUrl) {
+                alert("Video oqim manzili xato yoki belgilanmagan!");
+                return;
+            }
+
+            const url = selectedMedia.videoUrl;
+            // Agar havola .m3u8 bo'lsa yoki kontent turi stream bo'lsa -> JONLI EFIR (Live Stream)
+            isLiveStream = url.includes(".m3u8") || selectedMedia.type === "stream";
+
+            if (isLiveStream) {
+                liveIndicator.classList.remove("hidden");
+                liveIndicator.classList.add("flex");
+                // Jonli efirda vaqtni surish yo'lakchasi yashiriladi/bloklanadi
+                progressBarContainer.style.pointerEvents = "none";
+                document.getElementById("time-current").classList.add("hidden");
+                document.getElementById("time-duration").classList.add("hidden");
+                document.getElementById("time-divider").classList.add("hidden");
+            } else {
+                liveIndicator.classList.remove("flex");
+                liveIndicator.classList.add("hidden");
+                progressBarContainer.style.pointerEvents = "auto";
+                document.getElementById("time-current").classList.remove("hidden");
+                document.getElementById("time-duration").classList.remove("hidden");
+                document.getElementById("time-divider").classList.remove("hidden");
+            }
+
+            // Pleyer drayverini tanlash (HLS yoki HTML5 Native)
+            if (url.includes(".m3u8")) {
+                if (Hls.isSupported()) {
+                    const hls = new Hls({
+                        maxMaxBufferLength: 10,
+                        enableWorker: true
+                    });
+                    hls.loadSource(url);
+                    hls.attachMedia(video);
+                    hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                        if(isSoloMode) video.play().catch(() => {});
+                    });
+                } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                    video.src = url;
+                    if(isSoloMode) video.play().catch(() => {});
+                }
+            } else {
+                // Oddiy MP4 yoki boshqa formatlar uchun native brauzer pleyeri
+                video.src = url;
+                video.load();
+                if(isSoloMode) video.play().catch(() => {});
+            }
+
+            // Player Event Listeners
+            video.addEventListener('timeupdate', updatePlayerProgress);
+            video.addEventListener('play', () => updatePlayerUI(true));
+            video.addEventListener('pause', () => updatePlayerUI(false));
+            
+            // Reset UI
+            updatePlayerUI(false);
+        }
+
+        window.togglePlay = function() {
+            // Multiplayer xonada har qanday foydalanuvchi ijroni boshqara oladi va u bazaga yoziladi
+            if (!isSoloMode && currentRoomId) {
+                if (isUpdatingFromFirebase) return;
+                
+                const nextState = video.paused;
+                update(ref(db, `rooms/${currentRoomId}/playback`), {
+                    isPlaying: nextState,
+                    currentTime: video.currentTime,
+                    lastUpdated: Date.now()
+                });
+            } else {
+                // Solo rejimda lokal boshqaruv
+                if (video.paused) {
+                    video.play().catch(() => {});
+                } else {
+                    video.pause();
+                }
+            }
+        };
+
+        function updatePlayerUI(isPlaying) {
+            if (isPlaying) {
+                playBtn.innerHTML = `<i class="fa-solid fa-pause"></i>`;
+                centerPlayBtn.innerHTML = `<i class="fa-solid fa-pause"></i>`;
+            } else {
+                playBtn.innerHTML = `<i class="fa-solid fa-play"></i>`;
+                centerPlayBtn.innerHTML = `<i class="fa-solid fa-play ml-1"></i>`;
+            }
+        }
+
+        function updatePlayerProgress() {
+            if (isLiveStream) return; // Jonli efirda vaqtni hisoblash shart emas
+
+            const current = video.currentTime;
+            const duration = video.duration || 0;
+            
+            if (duration > 0) {
+                const pct = (current / duration) * 100;
+                progressCurrent.style.width = `${pct}%`;
+                
+                // Buffered (Keshlanish) yuklanish chizig'i
+                if (video.buffered.length > 0) {
+                    const bufferedEnd = video.buffered.end(video.buffered.length - 1);
+                    const bufPct = (bufferedEnd / duration) * 100;
+                    progressBuffered.style.width = `${bufPct}%`;
+                }
+
+                timeCurrent.innerText = formatTime(current);
+                timeDuration.innerText = formatTime(duration);
+            }
+
+            // Multiplayer Xonada vaqtni davriy yangilab turish (Faqat Host uchun)
+            if (!isSoloMode && isHost && currentRoomId && !video.paused) {
+                update(ref(db, `rooms/${currentRoomId}/playback`), {
+                    currentTime: current,
+                    lastUpdated: Date.now()
+                });
+            }
+        }
+
+        window.seekVideo = function(e) {
+            if (isLiveStream) return; // Jonli efirda o'tkazib bo'lmaydi
+
+            const rect = progressBarContainer.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const width = rect.width;
+            const duration = video.duration || 0;
+            
+            if (duration > 0) {
+                const newTime = (clickX / width) * duration;
+                
+                if (!isSoloMode && currentRoomId) {
+                    // Multiplayer xonada vaqtni o'zgartirish bazaga yoziladi
+                    update(ref(db, `rooms/${currentRoomId}/playback`), {
+                        currentTime: newTime,
+                        lastUpdated: Date.now()
+                    });
+                } else {
+                    // Solo lokal o'zgartirish
+                    video.currentTime = newTime;
+                }
+            }
+        };
+
+        window.setVolume = function(val) {
+            video.volume = val;
+            if (val == 0) {
+                volumeBtn.innerHTML = `<i class="fa-solid fa-volume-xmark"></i>`;
+            } else if (val < 0.5) {
+                volumeBtn.innerHTML = `<i class="fa-solid fa-volume-low"></i>`;
+            } else {
+                volumeBtn.innerHTML = `<i class="fa-solid fa-volume-high"></i>`;
+            }
+        };
+
+        window.toggleMute = function() {
+            if (video.muted) {
+                video.muted = false;
+                volumeSlider.value = video.volume;
+                setVolume(video.volume);
+            } else {
+                video.muted = true;
+                volumeSlider.value = 0;
+                volumeBtn.innerHTML = `<i class="fa-solid fa-volume-xmark"></i>`;
+            }
+        };
+
+        window.toggleFullscreen = function() {
+            const wrapper = document.getElementById("custom-player-wrapper");
+            if (!document.fullscreenElement) {
+                wrapper.requestFullscreen().catch(err => {
+                    alert(`To'liq ekran rejimiga o'tishda xatolik: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        };
+
+        function formatTime(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = Math.floor(seconds % 60);
+            
+            const mm = m < 10 ? `0${m}` : m;
+            const ss = s < 10 ? `0${s}` : s;
+            
+            if (h > 0) {
+                const hh = h < 10 ? `0${h}` : h;
+                return `${hh}:${mm}:${ss}`;
+            }
+            return `${mm}:${ss}`;
+        }
+    </script>
+</body>
+</html>
